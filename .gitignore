@@ -1,18 +1,5 @@
-# Virtual environment
-.venv/
-venv/
-
-# Python
 __pycache__/
 *.pyc
-
-# Django
-db.sqlite3
-*.log
-media/
-
-# IDE
-.idea/
-
-# Environment variables
+venv/
 .env
+staticfiles/
