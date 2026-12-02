@@ -34,10 +34,194 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); f
 .btn { border: 1px solid var(--primary); color: var(--primary); background: transparent; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; }
 .btn.primary { background: var(--primary); color: #001018; border-color: var(--primary); font-weight: 600; }
 .btn:hover { filter: brightness(1.05); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; border-color: var(--muted); color: var(--muted); }
 
-.poem { white-space: pre-wrap; background: #0b1220; border: 1px dashed var(--border); padding: 1rem; border-radius: 8px; }
+.poem-body { white-space: pre-wrap; background: #0b1220; border: 1px dashed var(--border); padding: 1rem; border-radius: 8px; line-height: 1.6; }
 
-.tasks { padding-left: 1.25rem; }
+/* Cards Grid Home */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.game-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.status-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.digit-revealed {
+  font-size: 2rem;
+  font-weight: bold;
+  color: var(--success);
+}
+
+/* Code Lock Home */
+.code-display {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.code-digit {
+  font-size: 3rem;
+  font-weight: bold;
+  background: #0b1220;
+  border: 2px solid var(--border);
+  padding: 0.5rem 1.5rem;
+  border-radius: 8px;
+  min-width: 4rem;
+  text-align: center;
+}
+
+.congratulations {
+  text-align: center;
+  color: var(--success);
+  font-size: 1.25rem;
+}
+
+/* Sudoku */
+.sudoku-grid {
+  display: grid;
+  grid-template-rows: repeat(9, 1fr);
+  width: max-content;
+  margin: 2rem auto;
+  border: 2px solid var(--text);
+}
+
+.sudoku-row {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+}
+
+.sudoku-cell {
+  width: 40px;
+  height: 40px;
+  text-align: center;
+  font-size: 1.2rem;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  outline: none;
+}
+
+.sudoku-cell.fixed {
+  background: #1f2937;
+  font-weight: bold;
+}
+
+.sudoku-cell.duplicate {
+  background: #450a0a;
+  color: #f87171;
+}
+
+.sudoku-cell.edge-right { border-right: 2px solid var(--text); }
+.sudoku-cell.edge-bottom { border-bottom: 2px solid var(--text); }
+
+/* Wordle */
+.wordle-board {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 5px;
+  margin: 2rem auto;
+  width: max-content;
+}
+
+.wordle-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.wordle-cell {
+  width: 50px;
+  height: 50px;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.wordle-cell.correct { background: var(--success); border-color: var(--success); color: white; }
+.wordle-cell.present { background: var(--info); border-color: var(--info); color: white; }
+.wordle-cell.absent { background: #374151; border-color: #374151; color: white; }
+
+/* Keyboard */
+.keyboard {
+  margin: 2rem auto;
+  max-width: 600px;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.key {
+  min-width: 30px;
+  height: 45px;
+  background: #374151;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.key.correct { background: var(--success); }
+.key.present { background: var(--info); }
+.key.absent { background: #1f2937; color: #4b5563; }
+.key.large { min-width: 60px; }
+
+/* Quiz */
+.quiz-item {
+  margin-bottom: 1.5rem;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.quiz-option:hover {
+  background: #1f2937;
+}
+
+.game-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
 .messages { list-style: none; padding: 0; }
 .message { padding: 0.5rem 0.75rem; border-radius: 8px; margin: 0.5rem 0; }
 .message.success { background: #052e1a; color: #9ef0b6; }
@@ -51,4 +235,8 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); f
 
 @media (max-width: 800px) {
   .form-grid { grid-template-columns: 1fr; }
+  .sudoku-cell { width: 32px; height: 32px; font-size: 1rem; }
+  .wordle-cell { width: 40px; height: 40px; font-size: 1.2rem; }
+  .key { min-width: 25px; height: 40px; font-size: 0.8rem; }
+  .code-digit { font-size: 2rem; padding: 0.5rem 1rem; min-width: 3rem; }
 }

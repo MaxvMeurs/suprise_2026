@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Poem, Task
+from .models import PlayerProgress, Poem, QuizQuestion, Task
 
 
 @admin.register(Poem)
@@ -16,3 +16,15 @@ class TaskAdmin(admin.ModelAdmin):
     list_editable = ("digit",)
     ordering = ("order",)
     search_fields = ("question",)
+
+
+@admin.register(QuizQuestion)
+class QuizQuestionAdmin(admin.ModelAdmin):
+    list_display = ("order", "question", "correct_option")
+    ordering = ("order",)
+
+
+@admin.register(PlayerProgress)
+class PlayerProgressAdmin(admin.ModelAdmin):
+    list_display = ("user", "completed", "wordle_word")
+    readonly_fields = ("completed", "wordle_guesses")

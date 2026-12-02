@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Weetjes - Surprise 2026{% endblock %}
+
+{% block content %}
+<section class="game-container card">
+    <h2>Weetjes</h2>
+    <p>{{ task.question }}</p>
+
+    {% if configuration_error %}
+        <div class="message error">Configuratiefout: Er moeten precies 3 quizvragen zijn met order 1, 2 en 3.</div>
+    {% endif %}
+
+    {% if error %}
+        <div class="message error">{{ error }}</div>
+    {% endif %}
+
+    {% if not configuration_error %}
+        <form method="post" id="quiz-form">
+            {% csrf_token %}
+            {% for item in items %}
+                <div class="quiz-item card">
+                    <h3>Vraag {{ item.question.order }}: {{ item.question.question }}</h3>
+                    <div class="quiz-options">
+                        {% for option in item.options %}
+                            <label class="quiz-option">
+                                <input type="radio" name="question_{{ item.question.pk }}" value="{{ option.key }}" {% if option.selected %}checked{% endif %}>
+                                <span>{{ option.label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+            <div class="game-actions">
+                <button type="submit" class="btn primary">Controleer antwoorden</button>
+                <a href="{% url 'home' %}" class="btn">Terug naar Home</a>
+            </div>
+        </form>
+    {% else %}
+        <div class="game-actions">
+            <a href="{% url 'home' %}" class="btn">Terug naar Home</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Woordle - Surprise 2026{% endblock %}
+
+{% block content %}
+<section class="game-container card">
+    <h2>Woordle</h2>
+    <p>{{ task.question }}</p>
+
+    {% if configuration_error %}
+        <div class="message error">Configuratiefout: Het antwoord moet precies 5 letters zijn.</div>
+    {% endif %}
+
+    {% if error %}
+        <div class="message error">{{ error }}</div>
+    {% endif %}
+
+    <div class="wordle-board">
+        {% for row in board %}
+            <div class="wordle-row">
+                {% for cell in row %}
+                    <div class="wordle-cell {{ cell.state }}">{{ cell.letter }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if lost %}
+        <div class="message info">
+            Helaas, je hebt alle pogingen gebruikt.
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" name="action" value="restart" class="btn primary">Opnieuw proberen</button>
+            </form>
+        </div>
+    {% elif not configuration_error %}
+        <div class="wordle-input-area">
+            <form method="post" id="wordle-form">
+                {% csrf_token %}
+                <input type="hidden" name="guess" id="wordle-guess">
+                <div class="keyboard">
+                    {% for row in keys %}
+                        <div class="keyboard-row">
+                            {% for key in row %}
+                                <button type="button" class="key {{ key.state }}" data-key="{{ key.letter }}">{{ key.letter }}</button>
+                            {% endfor %}
+                            {% if forloop.last %}
+                                <button type="button" class="key large" data-key="BACKSPACE">⌫</button>
+                                <button type="button" class="key large" data-key="ENTER">ENTER</button>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </form>
+        </div>
+    {% endif %}
+
+    <div class="game-actions">
+        <a href="{% url 'home' %}" class="btn">Terug naar Home</a>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/wordle.js' %}"></script>
+{% endblock %}

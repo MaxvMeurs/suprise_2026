@@ -1,20 +1,26 @@
+{% load static %}
 <!doctype html>
 <html lang="nl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{% block title %}Surprise 2026{% endblock %}</title>
-  <link rel="stylesheet" href="/static/css/style.css">
+  <title>{% block title %}Surprise Bjorn{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
 <header class="site-header">
   <div class="container header-inner">
-    <h1 class="brand"><a href="/">Surprise 2026</a></h1>
+    <h1 class="brand"><a href="/">Surprise Bjorn</a></h1>
     <nav>
       <ul class="nav">
         {% if request.user.is_authenticated %}
           <li class="nav-item">Hallo, {{ request.user.username }}!</li>
-          <li class="nav-item"><a href="{% url 'logout' %}">Uitloggen</a></li>
+          <li class="nav-item">
+            <form action="{% url 'logout' %}" method="post" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" class="logout-link" style="background: none; border: none; padding: 0; color: inherit; cursor: pointer; text-decoration: underline; font: inherit;">Uitloggen</button>
+            </form>
+          </li>
         {% else %}
           <li class="nav-item"><a href="{% url 'login' %}">Inloggen</a></li>
         {% endif %}
@@ -36,8 +42,9 @@
 
 <footer class="site-footer">
   <div class="container">
-    <small>&copy; {{ now|date:"Y" }} Surprise 2026</small>
+    <small>&copy; {% now "Y" %} Surprise 2026</small>
   </div>
 </footer>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

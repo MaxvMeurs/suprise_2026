@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sudoku - Surprise 2026{% endblock %}
+
+{% block content %}
+    <section class="game-container card">
+        <h2>Sudoku</h2>
+        <p>{{ task.question }}</p>
+
+        {% if error %}
+            <div class="message error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" id="sudoku-form">
+            {% csrf_token %}
+            <div class="sudoku-grid">
+                {% for row in rows %}
+                    <div class="sudoku-row">
+                        {% for cell in row %}
+                            <input type="text"
+                                   name="cell_{{ cell.index }}"
+                                   value="{% if cell.value != '0' %}{{ cell.value }}{% endif %}"
+                                   {% if cell.fixed %}readonly{% endif %}
+                                   maxlength="1"
+                                   inputmode="numeric"
+                                   pattern="[1-9]"
+                                   data-row="{{ cell.row }}"
+                                   data-col="{{ cell.col }}"
+                                   class="sudoku-cell{% if cell.fixed %} fixed{% endif %}{% if cell.edge_right %} edge-right{% endif %}{% if cell.edge_bottom %} edge-bottom{% endif %}"> {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="game-actions">
+                <button type="submit" class="btn primary">Controleer</button>
+                <a href="{% url 'home' %}" class="btn">Terug naar Home</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/sudoku.js' %}"></script>
+{% endblock %}
