@@ -5,9 +5,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-secret-change-me")
 
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS: list[str] = ["*"]
+ALLOWED_HOSTS = ['maxmeurs.pythonanywhere.com']
+
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 INSTALLED_APPS = [
     "django.contrib.admin",
