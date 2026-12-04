@@ -3,3 +3,5 @@ __pycache__/
 venv/
 .env
 staticfiles/
+suprise_2026/settings.py
+manage.py
