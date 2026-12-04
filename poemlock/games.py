@@ -1,20 +1,25 @@
 """Pure game rules; solutions and the Wordle answer stay on the server."""
 
+from pathlib import Path
+
 SUDOKU = (
-    "530070000"
-    "600195000"
-    "098000060"
-    "800060003"
-    "400803001"
-    "700020006"
-    "060000280"
+    "530078010"
+    "600195300"
+    "098300060"
+    "800760003"
+    "406803001"
+    "700020056"
+    "061000280"
     "000419005"
-    "000080079"
+    "300080079"
 )
 
-# A deliberately small, local Dutch dictionary. Extend this set for more guesses.
-WORDS = set("appel avond baard beest blauw bloem bomen boven brief brood broek bruin buurt dacht dagen dakje delen dozen drank droom drink duurt dwars eerst eigen fiets fijne films flink fruit geeft geest geluk groen groep groot haard haast halen hangt haren heeft hemel hoofd houdt huizen ieder jaren jonge kaart kamer kerst kiest klaar klant klein kleur klomp klopt komen koopt kreeg kruid kruis kunst lacht langs laten later leert lezen licht lieve links lucht maand maakt maart meeuw mogen mooie nacht naast neemt nieuw nooit onder paard paars pakje peper plant plein polis praat prijs recht reden regen reist roede samen schat schelp schip schoen sinds slaap sliep smaak snoep sober speel spijt sport staat staal steen sterk stoel stoep stoom stopt straat taart tafel taken thuis trein trots trouw vaart vaker vanaf vindt vlieg vloer vroeg vuist wacht water weken welke weten wilde witte woord wordt zacht zagen zakje zeker zeven zomer zwart".split())
-WORDS = {word for word in WORDS if len(word) == 5 and word.isascii() and word.isalpha()}
+WORD_LIST_PATH = Path(__file__).with_name("data") / "dutch_five_letter_words.txt"
+WORDS = frozenset(
+    word.strip().lower()
+    for word in WORD_LIST_PATH.read_text(encoding="utf-8").splitlines()
+    if len(word.strip()) == 5 and word.strip().isascii() and word.strip().isalpha()
+)
 
 
 def valid_sudoku(values):

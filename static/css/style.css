@@ -36,7 +36,33 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); f
 .btn:hover { filter: brightness(1.05); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; border-color: var(--muted); color: var(--muted); }
 
-.poem-body { white-space: pre-wrap; background: #0b1220; border: 1px dashed var(--border); padding: 1rem; border-radius: 8px; line-height: 1.6; }
+.poem-section {
+  max-width: 760px;
+  margin: 2rem auto;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  text-align: center;
+  background: linear-gradient(155deg, #172238, var(--card));
+}
+
+.poem-section h2 {
+  margin: 0 0 1rem;
+  color: var(--primary);
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  font-weight: 500;
+}
+
+.poem-body {
+  white-space: pre-wrap;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 1.5rem 0 0;
+  border-radius: 0;
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  line-height: 1.9;
+}
 
 /* Cards Grid Home */
 .cards-grid {
@@ -52,6 +78,11 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); f
   flex-direction: column;
   justify-content: space-between;
 }
+
+.quiz-feedback { margin: 0.75rem 0 0; font-weight: 600; }
+.quiz-feedback.correct { color: var(--success); }
+.quiz-feedback.incorrect { color: var(--danger); }
+.quiz-explanation { margin: 0.4rem 0 0; color: var(--muted); }
 
 .status-done {
   display: flex;
