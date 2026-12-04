@@ -8,6 +8,12 @@
     <h2>Woordle</h2>
     <p>{{ task.question }}</p>
 
+    {% if completed %}
+        <div class="message success">Goed gedaan! Je hebt het woord geraden en cijfer {{ task.digit }} verdiend.</div>
+        <div class="game-actions">
+            <a href="{% url 'home' %}" class="btn primary">Terug naar Home</a>
+        </div>
+    {% else %}
     {% if configuration_error %}
         <div class="message error">Configuratiefout: Het antwoord moet precies 5 letters zijn.</div>
     {% endif %}
@@ -59,6 +65,7 @@
     <div class="game-actions">
         <a href="{% url 'home' %}" class="btn">Terug naar Home</a>
     </div>
+    {% endif %}
 </section>
 {% endblock %}
 

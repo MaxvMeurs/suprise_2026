@@ -12,11 +12,11 @@ class Command(BaseCommand):
         )
 
         # 2. Tasks
-        Task.objects.update_or_create(
+        Task.objects.get_or_create(
             order=1,
             defaults={"question": "Los de Sudoku op om het eerste cijfer te vinden.", "digit": "3"}
         )
-        Task.objects.update_or_create(
+        Task.objects.get_or_create(
             order=2,
             defaults={
                 "question": "Raad het woord van vijf letters (Wordle).",
@@ -24,7 +24,7 @@ class Command(BaseCommand):
                 "digit": "7"
             }
         )
-        Task.objects.update_or_create(
+        Task.objects.get_or_create(
             order=3,
             defaults={"question": "Beantwoord de weetjes over Sinterklaas.", "digit": "4"}
         )

@@ -9,7 +9,7 @@
       <div class="form-grid">
         {% for field in form %}
           <div class="form-control">
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <label for="{{ field.id_for_label }}">{% if field.name == "username" %}Voornaam{% else %}{{ field.label }}{% endif %}</label>
             {{ field }}
             {% if field.errors %}
               <div class="error">{{ field.errors|striptags }}</div>
@@ -22,6 +22,5 @@
       {% endif %}
       <button class="btn primary" type="submit">Inloggen</button>
     </form>
-    <p class="muted">Geen account? Vraag de organisator om er één voor je aan te maken.</p>
   </section>
 {% endblock %}

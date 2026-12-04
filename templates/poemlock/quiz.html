@@ -15,6 +15,10 @@
         <div class="message error">{{ error }}</div>
     {% endif %}
 
+    {% if completed %}
+        <div class="message success">Goed gedaan! Je hebt alle vragen goed beantwoord.</div>
+    {% endif %}
+
     {% if not configuration_error %}
         <form method="post" id="quiz-form">
             {% csrf_token %}
@@ -24,16 +28,29 @@
                     <div class="quiz-options">
                         {% for option in item.options %}
                             <label class="quiz-option">
-                                <input type="radio" name="question_{{ item.question.pk }}" value="{{ option.key }}" {% if option.selected %}checked{% endif %}>
+                                <input type="radio" name="question_{{ item.question.pk }}" value="{{ option.key }}" {% if option.selected %}checked{% endif %} {% if completed %}disabled{% endif %}>
                                 <span>{{ option.label }}</span>
                             </label>
                         {% endfor %}
                     </div>
+                    {% if item.correct is not None %}
+                        {% if item.correct %}
+                            <p class="quiz-feedback correct">Goed beantwoord!</p>
+                            {% if item.explanation %}
+                                <p class="quiz-explanation"><strong>Uitleg:</strong> {{ item.explanation }}</p>
+                            {% endif %}
+                        {% else %}
+                            <p class="quiz-feedback incorrect">Niet goed. Probeer deze vraag opnieuw.</p>
+                        {% endif %}
+                    {% endif %}
                 </div>
             {% endfor %}
             <div class="game-actions">
-                <button type="submit" class="btn primary">Controleer antwoorden</button>
-                <a href="{% url 'home' %}" class="btn">Terug naar Home</a>
+                {% if completed %}
+                    <a href="{% url 'home' %}" class="btn primary">Terug naar Home</a>
+                {% else %}
+                    <button type="submit" class="btn primary">Controleer antwoorden</button>
+                {% endif %}
             </div>
         </form>
     {% else %}

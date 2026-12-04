@@ -1,4 +1,3 @@
-from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,12 +12,10 @@ def get_progress(user):
     return PlayerProgress.objects.select_for_update().get(pk=progress.pk)
 
 
-def finish(request, progress, task):
+def mark_completed(progress, task):
     if task.order not in progress.completed:
         progress.completed = sorted([*progress.completed, task.order])
         progress.save(update_fields=["completed"])
-    messages.success(request, f"Goed gedaan! Je cijfer voor {task.get_order_display()} is {task.digit}.")
-    return redirect("home")
 
 
 @login_required
@@ -44,12 +41,13 @@ def sudoku(request):
     task = get_object_or_404(Task, order=1)
     progress = get_progress(request.user)
     if 1 in progress.completed:
-        return redirect("home")
+        return render(request, "poemlock/sudoku.html", {"task": task, "completed": True})
     values = [request.POST.get(f"cell_{index}", "").strip() for index in range(81)]
     error = None
     if request.method == "POST":
         if valid_sudoku(values):
-            return finish(request, progress, task)
+            mark_completed(progress, task)
+            return render(request, "poemlock/sudoku.html", {"task": task, "completed": True})
         error = "Nog niet helemaal. Vul alle vakjes in en controleer elke rij, kolom en 3x3 blok."
     rows = []
     for row in range(9):
@@ -61,7 +59,9 @@ def sudoku(request):
                           "fixed": given != "0", "value": given if given != "0" else values[index],
                           "edge_right": col in (2, 5), "edge_bottom": row in (2, 5)})
         rows.append(cells)
-    return render(request, "poemlock/sudoku.html", {"task": task, "rows": rows, "error": error})
+    return render(request, "poemlock/sudoku.html", {
+        "task": task, "rows": rows, "error": error, "completed": False,
+    })
 
 
 @login_required
@@ -71,7 +71,7 @@ def wordle(request):
     task = get_object_or_404(Task, order=2)
     progress = get_progress(request.user)
     if 2 in progress.completed:
-        return redirect("home")
+        return render(request, "poemlock/wordle.html", {"task": task, "completed": True})
     answer = task.correct_answer.strip().lower()
     if len(answer) != 5 or not answer.isascii() or not answer.isalpha():
         return render(request, "poemlock/wordle.html", {"task": task, "configuration_error": True})
@@ -97,7 +97,8 @@ def wordle(request):
             progress.wordle_guesses = [*progress.wordle_guesses, guess]
             progress.save(update_fields=["wordle_guesses"])
             if guess == answer:
-                return finish(request, progress, task)
+                mark_completed(progress, task)
+                return render(request, "poemlock/wordle.html", {"task": task, "completed": True})
             return redirect("wordle")
     board = []
     keyboard = {}
@@ -130,15 +131,28 @@ def quiz(request):
     configured = len(questions) == 3 and {q.order for q in questions} == {1, 2, 3}
     error = None
     selected = {}
+    feedback = {}
+    completed = False
     if request.method == "POST" and configured:
         selected = {q.pk: request.POST.get(f"question_{q.pk}", "") for q in questions}
-        if all(selected[q.pk] == q.correct_option for q in questions):
-            return finish(request, progress, task)
-        error = "Nog niet alle antwoorden zijn goed. Kijk er nog eens naar en probeer het opnieuw."
-    items = [{"question": q, "options": [
-        {"key": key, "label": label, "selected": selected.get(q.pk) == key}
-        for key, label in (("a", q.option_a), ("b", q.option_b), ("c", q.option_c))]}
-        for q in questions]
+        feedback = {q.pk: selected[q.pk] == q.correct_option for q in questions}
+        completed = all(feedback.values())
+        if completed:
+            if task.order not in progress.completed:
+                progress.completed = sorted([*progress.completed, task.order])
+                progress.save(update_fields=["completed"])
+        else:
+            error = "Nog niet alle antwoorden zijn goed. Kijk per vraag naar de feedback en probeer het opnieuw."
+    items = [{
+        "question": q,
+        "correct": feedback.get(q.pk),
+        "explanation": q.explanation if feedback.get(q.pk) else "",
+        "options": [
+            {"key": key, "label": label, "selected": selected.get(q.pk) == key}
+            for key, label in (("a", q.option_a), ("b", q.option_b), ("c", q.option_c))
+        ],
+    } for q in questions]
     return render(request, "poemlock/quiz.html", {
-        "task": task, "items": items, "configuration_error": not configured, "error": error,
+        "task": task, "items": items, "configuration_error": not configured,
+        "error": error, "completed": completed,
     })
